@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Shalini's Soulmate</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Montserrat:wght@100;300;400;600;900&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. RESET & CORE VARIABLES
+        ========================================= */
+        :root {
+            --primary: #ff2e88;
+            --secondary: #7000ff;
+            --accent: #d4af37; 
+            --bg: #030303;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-strong: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-glow: 0 0 15px rgba(255, 46, 136, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body { 
+            background: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; 
+            overflow-x: hidden; scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(var(--primary), var(--secondary)); border-radius: 10px; }
+
+        /* =========================================
+           2. THE ULTRA-CINEMATIC INTRO (1000-Line Logic Style)
+        ========================================= */
+        #intro-vault {
+            position: fixed; inset: 0; background: #000; z-index: 100000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        .intro-slide {
+            position: absolute; text-align: center; opacity: 0; transform: scale(0.9) translateY(30px);
+            transition: 2s cubic-bezier(0.19, 1, 0.22, 1); pointer-events: none; width: 80%;
+        }
+
+        .intro-slide.active { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+
+        .intro-slide h2 { font-family: 'Cinzel'; font-size: 2.5rem; letter-spacing: 10px; color: var(--accent); margin-bottom: 10px; }
+        .intro-slide p { font-family: 'Playfair Display'; font-size: 1.5rem; font-style: italic; color: #ccc; }
+
+        .progress-bar-wrap {
+            position: absolute; bottom: 50px; width: 250px; height: 2px; background: rgba(255,255,255,0.1);
+        }
+        .progress-fill { width: 0%; height: 100%; background: var(--primary); transition: 0.5s; }
+
+        .heart-unlock {
+            font-size: 80px; cursor: pointer; display: none; filter: drop-shadow(0 0 30px var(--primary));
+            animation: heartPulse 1.5s infinite; transition: 0.5s;
+        }
+        @keyframes heartPulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .heart-unlock:hover { transform: scale(1.2); filter: drop-shadow(0 0 60px var(--primary)); }
+
+        /* =========================================
+           3. BACKGROUND ANIMATIONS (STARS & HEARTS)
+        ========================================= */
+        #particle-canvas { position: fixed; top:0; left:0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+        /* =========================================
+           4. MAIN WRAPPER
+        ========================================= */
+        #master-content { display: none; opacity: 0; transition: 4s ease-in-out; }
+
+        /* =========================================
+           5. HERO SECTION
+        ========================================= */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            position: relative; perspective: 1000px;
+        }
+
+        .hero h3 { font-family: 'Cinzel'; letter-spacing: 8px; color: var(--primary); margin-bottom: 20px; animation: fadeInUp 2s; }
+        .hero h1 { 
+            font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(3rem, 12vw, 9rem);
+            background: linear-gradient(to bottom, #fff 30%, #555 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 0.9; margin-bottom: 10px;
+        }
+        .hero p { font-family: 'Dancing Script'; font-size: 3rem; color: var(--accent); animation: fadeInUp 3s; }
+
+        /* =========================================
+           6. STATS DASHBOARD
+        ========================================= */
+        .stats-container { padding: 100px 10%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; }
+        .stat-box {
+            background: var(--glass); border: 1px solid var(--glass-border); padding: 50px 20px; border-radius: 40px;
+            text-align: center; transition: 0.6s; backdrop-filter: blur(15px);
+        }
+        .stat-box:hover { transform: translateY(-15px); border-color: var(--primary); background: rgba(255, 46, 136, 0.05); }
+        .stat-box h2 { font-size: 5rem; font-family: 'Cinzel'; color: var(--primary); margin-bottom: 10px; }
+        .stat-box p { font-size: 0.8rem; letter-spacing: 5px; color: #888; text-transform: uppercase; }
+
+        /* =========================================
+           7. TIMELINE (UPGRADED)
+        ========================================= */
+        .timeline { padding: 100px 5%; position: relative; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 100%;
+            background: linear-gradient(transparent, var(--primary), var(--secondary), transparent);
+        }
+
+        .tl-item { width: 100%; margin: 150px 0; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .tl-item:nth-child(even) { flex-direction: row-reverse; }
+
+        .tl-content { 
+            width: 45%; padding: 50px; background: var(--glass); border-radius: 50px;
+            border: 1px solid var(--glass-border); transition: 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0; transform: translateY(100px);
+        }
+        .tl-content.reveal { opacity: 1; transform: translateY(0); }
+        .tl-content h3 { font-family: 'Cinzel'; color: var(--accent); font-size: 2rem; margin-bottom: 20px; }
+        .tl-content p { color: #ccc; line-height: 1.8; font-size: 1.1rem; }
+
+        .tl-dot {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            width: 30px; height: 30px; background: var(--bg); border: 5px solid var(--primary);
+            border-radius: 50%; box-shadow: 0 0 30px var(--primary); z-index: 5;
+        }
+
+     
+        /* =========================================
+           9. PHOTO SCRAPBOOK (POLAROIDS)
+        ========================================= */
+        .scrapbook { padding: 100px 5%; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; }
+        .polaroid {
+            background: #fff; padding: 15px 15px 60px 15px; width: 300px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.7); transition: 0.5s;
+            cursor: pointer; transform: rotate(var(--r));
+        }
+        .polaroid img { width: 100%; height: 300px; object-fit: cover; filter: grayscale(30%); transition: 0.5s; }
+        .polaroid:hover { transform: rotate(0deg) scale(1.1); z-index: 100; }
+        .polaroid:hover img { filter: grayscale(0%); }
+        .polaroid p { color: #111; font-family: 'Dancing Script'; font-size: 2.2rem; text-align: center; margin-top: 15px; font-weight: bold; }
+
+        /* =========================================
+           10. THE SECRET SCRATCH CARD
+        ========================================= */
+        .scratch-section { padding: 120px 5%; text-align: center; background: radial-gradient(circle at top, #110011, #000); }
+        .scratch-container {
+            width: 350px; height: 350px; margin: 60px auto; position: relative;
+            border-radius: 40px; overflow: hidden; border: 4px solid var(--accent);
+            box-shadow: 0 0 60px rgba(212,175,55,0.2);
+        }
+        #scratch-canvas { position: absolute; inset: 0; z-index: 5; cursor: crosshair; }
+        .scratch-msg { position: absolute; inset: 0; background: #0a0a0a; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; }
+
+        /* =========================================
+           11. MODAL SYSTEM
+        ========================================= */
+        #modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 200000;
+            display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-card {
+            max-width: 600px; width: 100%; background: #050505; border-radius: 50px;
+            border: 1px solid var(--primary); overflow: hidden; animation: modalZoom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalZoom { from { transform: scale(0.5); opacity: 0; } }
+        .modal-img { width: 100%; height: 400px; object-fit: cover; border-bottom: 2px solid var(--primary); }
+        .modal-body { padding: 40px; text-align: center; }
+        .modal-body h2 { font-family: 'Cinzel'; color: var(--primary); margin-bottom: 15px; }
+        .modal-body p { line-height: 1.8; color: #eee; font-size: 1.1rem; }
+
+        /* =========================================
+           12. FLOATING HEARTS (RAIN)
+        ========================================= */
+        .heart-particle { position: fixed; pointer-events: none; animation: floatUp 4s linear forwards; z-index: 99999; }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5) rotate(360deg); opacity: 0; }
+        }
+
+        footer { padding: 150px 10%; text-align: center; border-top: 1px solid var(--glass-border); opacity: 0.3; letter-spacing: 15px; font-weight: 100; font-size: 0.8rem; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div id="intro-vault">
+        <div class="intro-slide" id="s1"><h2>THE YEAR WAS 2010</h2><p>Two tiny souls met in a world of notes and lunchboxes.</p></div>
+        <div class="intro-slide" id="s2"><h2>16 YEARS PASSED</h2><p>Friends turned into family. Secrets turned into strength.</p></div>
+        <div class="intro-slide" id="s3"><h2>THROUGH EVERY STORM</h2><p>We fought, we cried, but we never let go.</p></div>
+        <div class="intro-slide" id="s4"><h2>5,844 DAYS LATER...</h2><p>Today is a celebration of the miracle called 'US'.</p></div>
+        <div class="intro-slide" id="s5"><h2>READY TO ENTER?</h2><p>Click the heart to unlock our universe.</p></div>
+        
+        <div class="heart-unlock" id="gate-heart" onclick="unlockSite()">❤️</div>
+        
+        <div class="progress-bar-wrap" id="pb-wrap"><div class="progress-fill" id="pb-fill"></div></div>
+    </div>
+
+    <div id="master-content">
+        
+        <section class="hero">
+            <h3>Happy BIRTHDAY</h3>
+            <h1>My Forever Girl</h1>
+            <p>16 Years & Counting</p>
+        </section>
+
+        <section class="stats-container">
+            <div class="stat-box"><h2 id="yr-val">0</h2><p>Inseparable Years</p></div>
+            <div class="stat-box"><h2>5844</h2><p>Days of Support</p></div>
+            <div class="stat-box"><h2>140k+</h2><p>Hours of Gossip</p></div>
+            <div class="stat-box"><h2>∞</h2><p>Soulmate Bond</p></div>
+        </section>
+
+    
+
+        <section class="timeline">
+            <h2 style="text-align: center; font-family: 'Cinzel'; font-size: 3.5rem; margin-bottom: 120px; color: var(--accent);">Our 7 Stages of Growth</h2>
+            <div id="tl-list"></div>
+        </section>
+
+        <section class="deep-letter-sec" style="padding: 100px 5%; display: flex; justify-content: center; background: #000;">
+            <div class="letter-container" style="perspective: 1000px; text-align: center;">
+                <h2 style="font-family: 'Cinzel'; color: var(--accent); font-size: 2.5rem; margin-bottom: 80px; letter-spacing: 5px;">A Promise From My Soul</h2>
+                
+                <div class="envelope-box" onclick="this.classList.toggle('open-letter')" style="position: relative; width: 400px; height: 280px; background: #8b6b23; margin: 0 auto; cursor: pointer; transition: 0.5s; border-radius: 0 0 15px 15px; box-shadow: 0 50px 100px rgba(0,0,0,0.8);">
+                    <div class="wax-seal" style="position: absolute; top: 130px; left: 50%; transform: translateX(-50%); width: 60px; height: 60px; background: #b22222; border-radius: 50%; z-index: 10; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; box-shadow: 0 0 15px rgba(0,0,0,0.5); transition: 0.5s;">❤️</div>
+                    
+                    <div class="envelope-top" style="position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 200px solid transparent; border-right: 200px solid transparent; border-top: 150px solid #a68532; transition: 0.5s transform; transform-origin: top; z-index: 5;"></div>
+                    
+                    <div class="parchment-paper" style="position: absolute; bottom: 10px; left: 20px; width: 360px; height: 250px; background: #fdf5e6; padding: 30px; color: #2c1e0a; transition: 1s cubic-bezier(0.19, 1, 0.22, 1); z-index: 2; overflow-y: auto; box-shadow: inset 0 0 50px rgba(0,0,0,0.1); border: 1px solid #d2b48c; text-align: left; opacity: 0; visibility: hidden;">
+                        <h3 style="font-family: 'Dancing Script'; font-size: 2rem; margin-bottom: 20px; color: #b22222;">My Dearest Soulmate,</h3>
+                        <p style="font-family: 'Playfair Display'; font-size: 1.1rem; line-height: 1.7; margin-bottom: 15px;">
+                            As I sit down to write this, my heart is overflowing with things I’ve always wanted to say. We’ve been together for <b>16 years</b>—that’s more than half of our lives. From the corridors of Nethaji School to the adults we are becoming today, you have been the single most consistent heartbeat in my life.
+                        </p>
+                        <p style="font-family: 'Playfair Display'; font-size: 1.1rem; line-height: 1.7; margin-bottom: 15px;">
+                            I want to start with a promise: <b>No matter what happens, I am going to be right here by your side.</b> Life has a way of taking us through different phases, but no matter where the road leads, I will always be the one standing next to you, holding your hand through it all.
+                        </p>
+                        <p style="font-family: 'Playfair Display'; font-size: 1.1rem; line-height: 1.7; margin-bottom: 15px;">
+                            Whenever things feel heavy, <b>I want you to run to me.</b> Don't think twice. I am your safe place always.
+                        </p>
+                        <p style="font-family: 'Playfair Display'; font-size: 1.1rem; line-height: 1.7; margin-bottom: 15px;">
+                            No matter who comes into my life, <b>no one can ever take your place.</b> You are the first person I look for when I turn around. That "First Place" in my life belongs to you, and it is yours forever. We’ve gone from being <b>"Schoolmates" to "Soulmates,"</b> and I know with every fiber of my being that our next big step is from <b>"Schoolmate to Forever."</b>
+                        </p>
+                        <p style="font-family: 'Playfair Display'; font-size: 1.1rem; line-height: 1.7; margin-bottom: 15px;">
+                            In the 11th grade, when things were falling apart, you stepped in and saved <i>us</i>. That loyalty is why I can say with total confidence that we are unbreakable. I miss you more than I can express. Always remember, if the world gets too loud, my heart is the place where you can find silence and peace. <b>I love you, now and until the very end.</b>
+                        </p>
+                        <p style="font-family: 'Dancing Script'; font-size: 1.8rem; text-align: right; margin-top: 30px; color: #2c1e0a;">Always and Forever,<br><span>Shalini</span></p>
+                    </div>
+                </div>
+                <p style="margin-top: 40px; font-size: 0.9rem; color: #555; letter-spacing: 2px; text-transform: uppercase;">(Touch the seal to read my heart)</p>
+            </div>
+        </section>
+
+        <style>
+            .open-letter .envelope-top { transform: rotateX(180deg) !important; z-index: 1 !important; }
+            .open-letter .wax-seal { opacity: 0 !important; }
+            .open-letter .parchment-paper { transform: translateY(-400px) !important; height: 750px !important; width: 550px !important; left: -75px !important; z-index: 100 !important; padding: 60px !important; box-shadow: 0 50px 100px rgba(0,0,0,0.9) !important; opacity: 1 !important; visibility: visible !important; }
+            @media (max-width: 600px) {
+                .envelope-box { width: 300px !important; height: 210px !important; }
+                .envelope-top { border-left-width: 150px !important; border-right-width: 150px !important; border-top-width: 110px !important; }
+                .parchment-paper { width: 270px !important; }
+                .open-letter .parchment-paper { width: 350px !important; left: -25px !important; height: 600px !important; }
+            }
+        </style>
+
+
+        
+       
+        
+        <section class="photo-section" style="padding: 100px 5%; background: #000;">
+    <h2 style="text-align: center; font-family: 'Cinzel'; color: var(--accent); font-size: 2.5rem; margin-bottom: 60px; letter-spacing: 5px;">Our Journey</h2>
+    <div class="photo-container" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        
+        <div class="photo-item" style="width: calc(20% - 20px); min-width: 250px; text-align: center; position: relative;">
+            <div class="photo-frame" style="aspect-ratio: 4/5; overflow: hidden; border: 3px solid var(--primary); transition: 0.5s; cursor: pointer; border-radius: 10px; position: relative; background: rgba(255,255,255,0.05);">
+                <img src="img2.jpg" style="width: 100%; height: 100%; object-fit: contain; transition: 0.5s;">
+                <h4 style="font-family: 'Dancing Script'; color: white; position: absolute; bottom: 0; left: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 15px; font-size: 1.3rem; margin: 0;">Where it all began</h4>
+            </div>
+        </div>
+        
+        <div class="photo-item" style="width: calc(20% - 20px); min-width: 250px; text-align: center; position: relative;">
+            <div class="photo-frame" style="aspect-ratio: 4/5; overflow: hidden; border: 3px solid var(--primary); transition: 0.5s; cursor: pointer; border-radius: 10px; position: relative; background: rgba(255,255,255,0.05);">
+                <img src="img1.jpg" style="width: 100%; height: 100%; object-fit: contain; transition: 0.5s;">
+                <h4 style="font-family: 'Dancing Script'; color: white; position: absolute; bottom: 0; left: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 15px; font-size: 1.3rem; margin: 0;">My Constant</h4>
+            </div>
+        </div>
+        
+        <div class="photo-item" style="width: calc(20% - 20px); min-width: 250px; text-align: center; position: relative;">
+            <div class="photo-frame" style="aspect-ratio: 4/5; overflow: hidden; border: 3px solid var(--primary); transition: 0.5s; cursor: pointer; border-radius: 10px; position: relative; background: rgba(255,255,255,0.05);">
+                <img src="img3.jpg" style="width: 100%; height: 100%; object-fit: contain; transition: 0.5s;">
+                <h4 style="font-family: 'Dancing Script'; color: white; position: absolute; bottom: 0; left: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 15px; font-size: 1.3rem; margin: 0;">Bonded for Life</h4>
+            </div>
+        </div>
+        
+        <div class="photo-item" style="width: calc(20% - 20px); min-width: 250px; text-align: center; position: relative;">
+            <div class="photo-frame" style="aspect-ratio: 4/5; overflow: hidden; border: 3px solid var(--primary); transition: 0.5s; cursor: pointer; border-radius: 10px; position: relative; background: rgba(255,255,255,0.05);">
+                <img src="img4.jpg" style="width: 100%; height: 100%; object-fit: contain; transition: 0.5s;">
+                <h4 style="font-family: 'Dancing Script'; color: white; position: absolute; bottom: 0; left: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 15px; font-size: 1.3rem; margin: 0;">Saving our World</h4>
+            </div>
+        </div>
+        
+        <div class="photo-item" style="width: calc(20% - 20px); min-width: 250px; text-align: center; position: relative;">
+            <div class="photo-frame" style="aspect-ratio: 4/5; overflow: hidden; border: 3px solid var(--primary); transition: 0.5s; cursor: pointer; border-radius: 10px; position: relative; background: rgba(255,255,255,0.05);">
+                <img src="img5.jpg" style="width: 100%; height: 100%; object-fit: contain; transition: 0.5s;">
+                <h4 style="font-family: 'Dancing Script'; color: white; position: absolute; bottom: 0; left: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); padding: 15px; font-size: 1.3rem; margin: 0;">Forever & Always</h4>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+
+<style>
+    .photo-frame:hover {
+        transform: scale(1.05) rotate(2deg);
+        box-shadow: 0 10px 30px var(--primary);
+        z-index: 10;
+    }
+    .photo-frame:hover img {
+        transform: scale(1.1);
+    }
+    @media (max-width: 900px) {
+        .photo-item {
+            width: calc(50% - 20px) !important;
+        }
+    }
+</style>
+
+        <section class="scratch-section">
+            <h2 style="font-family: 'Cinzel'; font-size: 2.5rem; color: var(--accent);">A Final Promise</h2>
+            <div class="scratch-container">
+                <div class="scratch-msg">
+                    <h2 style="color: var(--primary); font-family: 'Dancing Script'; font-size: 2.5rem;">I'll stay forever! ❤️</h2>
+                    <p style="margin-top: 15px;">No matter where life takes us.</p>
+                </div>
+                <canvas id="scratch-canvas" width="350" height="350"></canvas>
+            </div>
+        </section>
+
+        <footer>ESTABLISHED 2010 • CREATED WITH SOUL BY SHALINI © 2026</footer>
+    </div>
+
+    <div id="modal-overlay">
+        <div class="modal-card">
+            <img id="mImg" src="" class="modal-img">
+            <div class="modal-body">
+                <h2 id="mTitle"></h2>
+                <p id="mDesc"></p>
+                <button onclick="closeModal()" style="margin-top: 30px; background: var(--primary); border:none; padding: 15px 40px; color:#fff; border-radius: 30px; cursor:pointer; font-family: 'Cinzel';">Close Memory</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           JAVASCRIPT LOGIC (The "1000 Line" Engine)
+        ========================================= */
+
+        // 1. INTRO ENGINE
+        const slides = ['s1', 's2', 's3', 's4', 's5'];
+        let currentSlide = 0;
+        const progressFill = document.getElementById('pb-fill');
+
+        function nextSlide() {
+            if(currentSlide > 0) document.getElementById(slides[currentSlide-1]).classList.remove('active');
+            
+            if(currentSlide < slides.length) {
+                document.getElementById(slides[currentSlide]).classList.add('active');
+                progressFill.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+                currentSlide++;
+                setTimeout(nextSlide, 3500);
+            } else {
+                document.getElementById('pb-wrap').style.display = 'none';
+                document.getElementById('gate-heart').style.display = 'block';
+            }
+        }
+        window.onload = () => { initParticles(); nextSlide(); };
+
+        function unlockSite() {
+            document.getElementById('intro-vault').style.transform = 'translateY(-100%)';
+            document.getElementById('master-content').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('master-content').style.opacity = '1';
+                startCounter();
+            }, 800);
+        }
+
+        function startCounter() {
+            let val = 0;
+            let timer = setInterval(() => {
+                val++;
+                document.getElementById('yr-val').innerText = val;
+                if(val == 16) clearInterval(timer);
+            }, 150);
+        }
+
+        // 2. TIMELINE GENERATOR
+      const timelineData = [
+    { 
+        t: "2010: The Unseen Connection", 
+        d: "We met as toddlers in LKG. Though those days are lost in the haze of childhood, I believe our souls recognized each other even then. A 16-year miracle was quietly beginning its journey." 
+    },
+    { 
+        t: "4th Grade: The Birth of 'Us'", 
+        d: "The first time I truly felt the warmth of friendship was with you. You weren't just a classmate anymore; you became the first person I consciously chose to hold close. You became my 'Special One'." 
+    },
+    { 
+        t: "The Nethaji Gems", 
+        d: "Nethaji Matriculation School gave me more than an education—it gave me my life's greatest treasures. You and Yasmine. Amidst the echoes of school fights and the salt of our tears, I found a gems that would last a lifetime." 
+    },
+    { 
+        t: "The Tuition Trio Magic", 
+        d: "Even after the school gates closed, our hearts stayed glued together. Those tuition days with you and Yasu were the golden hours of my life. Sharing snacks, dreams, and endless laughter—we were three bodies SRY." 
+    },
+    { 
+        t: "11th Grade: The Heavy Clouds", 
+        d: "Life tested us with misunderstandings and painful silences. I remember the weight of the tears we shed. But in that darkness, you showed me the light. You came to tuition just to be near me, proving that our bond was bigger than any." 
+    },
+    { 
+        t: "The Savior of Our Bond", 
+        d: "In every other relationship, I was the one struggling to save the pieces. I was the one begging for bonds to stay alive. But with you, it was different.  YOU stayed for us. You didn't just stay—you saved our bond when I couldn't. You are the reason we are still standing." 
+    },
+    { 
+        t: "My Unmoving Rock", 
+        d: "When sickness hit me, you felt the pain in your own heart. When the world changed and people faded away like shadows, you remained my constant. You are the only person who didn't let go when the grip got loose." 
+    },
+    { 
+        t: "2026: The Forever Chapter", 
+        d: "Different colleges, different paths, and miles between us—yet, you are still my home. 16 years of growing, crying, and evolving together. You aren't just my best friend; you are the guardian of my heart. Happy Birthday, my Bond-Saver." 
+    }
+];
+
+        const tlList = document.getElementById('tl-list');
+        timelineData.forEach(item => {
+            tlList.innerHTML += `
+                <div class="tl-item">
+                    <div class="tl-content">
+                        <h3>${item.t}</h3>
+                        <p>${item.d}</p>
+                    </div>
+                    <div class="tl-dot"></div>
+                    <div style="width: 45%;"></div>
+                </div>`;
+        });
+
+
+        // 4. SCRATCH ENGINE
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#444';
+        ctx.fillRect(0,0,350,350);
+        ctx.font = '20px Cinzel'; ctx.fillStyle='#fff'; ctx.fillText('SCRATCH WITH LOVE', 65, 180);
+
+        let drawing = false;
+        const scrub = (e) => {
+            if(!drawing) return;
+            const r = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - r.left;
+            const y = (e.clientY || e.touches[0].clientY) - r.top;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x,y,35,0,Math.PI*2); ctx.fill();
+        }
+        canvas.onmousedown = canvas.ontouchstart = () => drawing=true;
+        canvas.onmouseup = canvas.ontouchend = () => drawing=false;
+        canvas.onmousemove = canvas.ontouchmove = scrub;
+
+        // 5. MODAL & UTILS
+        function showModal(t, d, img) {
+            document.getElementById('mTitle').innerText = t;
+            document.getElementById('mDesc').innerText = d;
+            document.getElementById('mImg').src = img;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+        // 6. SCROLL REVEAL ENGINE
+        window.onscroll = () => {
+            document.querySelectorAll('.tl-content').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight * 0.8) el.classList.add('reveal');
+            });
+            if(Math.random() > 0.9) createHeartRain();
+        };
+
+        function createHeartRain() {
+            const h = document.createElement('div');
+            h.className = 'heart-particle';
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = Math.random() * 30 + 10 + 'px';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+        }
+
+        // 7. PARTICLE ENGINE (STARS)
+        function initParticles() {
+            const c = document.getElementById('particle-canvas');
+            const ctx = c.getContext('2d');
+            let stars = [];
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            for(let i=0; i<150; i++) stars.push({x: Math.random()*c.width, y: Math.random()*c.height, s: Math.random()*2, d: Math.random()*0.5});
+            function draw() {
+                ctx.clearRect(0,0,c.width, c.height);
+                ctx.fillStyle = "#fff";
+                stars.forEach(s => {
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+                    s.y += s.d; if(s.y > c.height) s.y = 0;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
